@@ -1,6 +1,6 @@
 # Acceptatietests PixelPeak Studios
 
-Voorlopig testdossier, bijgewerkt op 8 december 2026. De test-ID's komen uit §7 van de [opdracht](../../Ch11/opdracht/student/ch11-enterprise-integratieopdracht-student.md).
+Voorlopig testdossier, bijgewerkt op 8 december 2026. De test-ID's komen uit §7 van de opdracht.
 
 Vul per uitgevoerde test de datum, uitvoerder, precondities en testrol, actie, verwacht en werkelijk resultaat, status en geredigeerd bewijs in. Voeg bij afwijkingen een issueverwijzing toe. 'Open' betekent dat de test nog moet worden uitgevoerd of bevestigd.
 
@@ -97,6 +97,10 @@ Uitgevoerd door Kevin op 9 december 2026 vanaf Windows via Tailscale, in aparte 
 Bij de eerste poging kon de Jellyfin-container `auth.pixelpeak.test` niet oplossen. Na toevoeging van een lokale hostkoppeling naar Traefik in Compose lukte de aanmelding.
 
 ![Testvideo speelt af in Jellyfin](media/Schermafbeelding%202026-12-09%20140048.png)
+
+Bij de hertest op 10 december 2026 speelde `test-media` de testvideo af in Chrome. Het Jellyfin-controlepaneel meldde **Direct afspelen** voor de actieve sessie. De speler ontving het bronbestand zonder transcoding.
+
+![JEL-01 – Direct afspelen voor test-media in Chrome](media/Schermafbeelding%202026-12-10%20200719.png)
 
 ![JEL-02 – Authentik weigert de playtester](media/Schermafbeelding%202026-12-09%20140158.png)
 
