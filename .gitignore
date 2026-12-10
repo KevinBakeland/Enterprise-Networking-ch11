@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.tar.gz
+*.qcow2
+*.vma*
+*.sqlite*
+*.dump
+**/world/
+**/world_nether/
+**/world_the_end/
+**/volumes/
+*.mp4
+*.mkv
