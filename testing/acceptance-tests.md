@@ -15,14 +15,24 @@ Datum en uitvoerder voor onderstaande tests nog aanvullen.
 
 Tijdens de eerste VPN-test gaf `Test-NetConnection` de waarde `TcpTestSucceeded: False`. Docker meldde een gezonde container met poort 25565 op het labadres en het Tailscale-adres. Na correctie van een typefout in het account van `group:minecraft` lukte de Minecraft-verbinding. Issueverwijzing nog aanvullen als er een issue wordt aangemaakt.
 
+![Minecraft-server zichtbaar in de serverlijst](media/Schermafbeelding%202026-12-08%20224239.png)
+
+![Ingesteld Minecraft-serveradres](media/Schermafbeelding%202026-12-08%20224247.png)
+
 ### WEB-01 – Uitnodigingspagina lokaal en via Tailscale
 
 Op 8 december 2026 opende Kevin vanaf Windows, verbonden met Tailscale, `http://join.pixelpeak.test/` in de browser. Split DNS gaf het Tailscale-adres van edge01 terug. De uitnodigingspagina opende zonder Authentik-login. **Tailscale-deel: PASS.**
 Op 9 december 2026 testte Kevin vanaf Windows met Tailscale uitgeschakeld. Met `curl.exe --resolve "join.pixelpeak.test:80:10.20.27.161" http://join.pixelpeak.test/` ging het verzoek naar het labadres van Traefik op edge01. De server gaf `HTTP/1.1 200 OK` en de HTML met **Word PixelPeak-playtester** terug, zonder aanmelding. Het screenshot toont de uitvoer en de status **Tailscale: Disconnected**. **Status WEB-01: PASS.**
 
+![Uitnodigingspagina in de browser](media/Schermafbeelding%202026-12-08%20194717.png)
+
+![Uitnodigingspagina geeft HTTP 200 met Tailscale uit](media/Schermafbeelding%202026-12-09%20141406.png)
+
 ### DNS-01 – Split DNS
 
 Op 8 december 2026 verbond Kevin vanaf Windows via Tailscale met `minecraft.pixelpeak.test:25565` in Minecraft Java. De verbinding via de hostnaam lukte. Op 9 december 2026 gaven de drie DNS-opvragingen via Windows PowerShell de verwachte A-records: Jellyfin en de wereldkaart verwijzen naar edge01 (100.110.190.37) en Minecraft naar game01 (100.82.83.4). **Status: PASS.**
+
+![DNS-antwoorden voor Jellyfin, kaart en Minecraft](media/Schermafbeelding%202026-12-09%20141233.png)
 
 ### IAM-03 en IAM-04 – Registratie op uitnodiging
 
@@ -35,6 +45,10 @@ Uitgevoerd door Kevin op 8 december 2026. De registratietests zijn uitgevoerd in
 | IAM-04 | Open een uitnodigingslink met een ongeldig token. | Authentik weigert de link vóór het registratieformulier. | Het ongeldige token werd geweigerd. | PASS |
 | IAM-04 | Open een testuitnodiging nadat de ingestelde vervaltijd voorbij is. | Authentik weigert de link vóór het registratieformulier. | De verlopen link werd geweigerd. De exacte vervaltijd kan later worden aangevuld. | PASS |
 
+![IAM-04 – Authentik weigert de uitnodiging](media/Schermafbeelding%202026-12-08%20223435.png)
+
+![Kandidaataccount in Authentik](media/Schermafbeelding%202026-12-08%20223912.png)
+
 ### IAM-01 – Admingroep en TOTP
 
 Uitgevoerd door Kevin op 8 december 2026 via Tailscale. De adminpagina werd getest in aparte browsersessies.
@@ -46,7 +60,17 @@ Uitgevoerd door Kevin op 8 december 2026 via Tailscale. De adminpagina werd gete
 
 Bij de eerste poging gaf de buitenpost `404` voor de aanmeldcontrole, terwijl het pingpad `204` gaf. Na koppeling van **PixelPeak Admin** aan de ingebouwde buitenpost werkte de toegangstest.
 
+![Ingesteld TOTP-apparaat in Authentik](media/Schermafbeelding%202026-12-08%20234032.png)
+
+![Authentik vraagt om een verificatiecode](media/Schermafbeelding%202026-12-08%20235250.png)
+
+![Het Authentik-dashboard toont de tegel PixelPeak Admin](media/Schermafbeelding%202026-12-09%20155335.png)
+
 Bij de hertest op 9 december gaf de beheerpagina eerst `Bad Gateway`. De admincontainer op `media01` stond op `Exited (255)`. Na het starten van de container opende de beheerpagina en bevestigde die toegang voor `test-it` in `pp-it-admins`.
+
+![IAM-01 – PixelPeak Admin geeft test-it toegang](media/Schermafbeelding%202026-12-09%20155804.png)
+
+![Authentik weigert het media-account](media/Schermafbeelding%202026-12-08%20235344.png)
 
 ### MAP-01 en MAP-02 – Toegang tot de wereldkaart
 
@@ -72,6 +96,10 @@ Uitgevoerd door Kevin op 9 december 2026 vanaf Windows via Tailscale, in aparte 
 
 Bij de eerste poging kon de Jellyfin-container `auth.pixelpeak.test` niet oplossen. Na toevoeging van een lokale hostkoppeling naar Traefik in Compose lukte de aanmelding.
 
+![Testvideo speelt af in Jellyfin](media/Schermafbeelding%202026-12-09%20140048.png)
+
+![JEL-02 – Authentik weigert de playtester](media/Schermafbeelding%202026-12-09%20140158.png)
+
 ### FAIL-01 – Uitval van Authentik
 
 Uitgevoerd door Kevin op 9 december 2026 vanaf Windows via Tailscale. Authentik en de ingebouwde buitenpost werden tijdelijk gestopt.
@@ -86,6 +114,14 @@ Uitgevoerd door Kevin op 9 december 2026 vanaf Windows via Tailscale. Authentik 
 
 De screenshots hieronder tonen de eerste poging. De geslaagde hertest van de uitnodigingspagina is hierboven beschreven.
 
+![FAIL-01 – Fout bij het starten van Jellyfin SSO](media/Schermafbeelding%202026-12-09%20140843.png)
+
+![FAIL-01 – Beheerpagina geeft HTTP 500](media/Schermafbeelding%202026-12-09%20140840.png)
+
+![FAIL-01 – Wereldkaart geeft HTTP 500](media/Schermafbeelding%202026-12-09%20140834.png)
+
+![FAIL-01 – Uitnodigingspagina geeft Bad Gateway vóór het starten van join-page](media/Schermafbeelding%202026-12-09%20140831.png)
+
 ### VPN-03 en MC-02 – Minecraft-toegang en RCON
 
 Uitgevoerd door Kevin op 9 december 2026 vanaf Windows via Tailscale en op game01.
@@ -99,7 +135,15 @@ Bij de eerste poging was het Windows-profiel van het tweede account verbonden me
 
 De VPN-03-hertest toont het tweede account verbonden met het PixelPeak-tailnet, `HTTP 200` voor de uitnodigingspagina en `TcpTestSucceeded: False` voor TCP/25565. Windows toonde `Wi-Fi` als gekozen interface voor die mislukte poorttest.
 
+![VPN-03 – Uitnodigingspagina bereikbaar en Minecraft-poort onbereikbaar](media/Schermafbeelding%202026-12-09%20160020.png)
+
 Voor MC-02 toont de controle in de draaiende Minecraft-container op `game01` dat `/data/server.properties` de regel `enable-rcon=false` bevat.
+
+![MC-02 – RCON uitgeschakeld in de Minecraft-container](media/Schermafbeelding%202026-12-09%20160317.png)
+
+![Tailscale toont het tweede account als lid](media/Schermafbeelding%202026-12-09%20144306.png)
+
+![Apparatenoverzicht van het PixelPeak-tailnet](media/Schermafbeelding%202026-12-09%20144323.png)
 
 ### VPN-04 – Webtoegang, Jellyfin en SSH voor een playtester
 
@@ -109,11 +153,15 @@ De uitnodigingspagina gaf `HTTP/1.1 200 OK`. `Test-NetConnection 100.110.190.37 
 
 **Bewijs:** gedeelde PowerShell-uitvoer voor de web- en SSH-controle en het resultaat van JEL-02.
 
+![Uitnodigingspagina bereikbaar en TCP 22 onbereikbaar](media/Schermafbeelding%202026-12-09%20144451.png)
+
 ### PRX-02 – Jellyfin is rechtstreeks afgeschermd
 
 Uitgevoerd door Kevin op 9 december 2026 vanaf Windows. De healthcheck via `http://jellyfin.pixelpeak.test/health` moest slagen en een rechtstreekse TCP-verbinding met `10.20.27.162:8096` moest mislukken. Via Traefik gaf Jellyfin `HTTP/1.1 200 OK` met `Healthy`. De rechtstreekse poorttest liep via interface `wt0` en gaf `PingSucceeded: True` en `TcpTestSucceeded: False`. Bij de eerdere controle vanaf het labnetwerk kreeg edge01 rechtstreeks `200 OK` op de backend en kreeg game01 een timeout. **Status: PASS.**
 
 **Bewijs:** gedeelde PowerShell-uitvoer van de twee controles.
+
+![Jellyfin gezond via Traefik en TCP 8096 onbereikbaar](media/Schermafbeelding%202026-12-09%20144633.png)
 
 ### PRX-03 – Afgeschermde backend- en dashboardpoorten
 
@@ -128,6 +176,8 @@ Uitgevoerd door Kevin op 9 december 2026 vanaf Windows via de labroute over `wt0
 | `http://join.pixelpeak.test/` via Traefik | `HTTP/1.1 200 OK` |
 
 **Status: PASS.** Bewijs is de gedeelde PowerShell-uitvoer met vier TCP-tests en de HTTP-controle.
+
+![Rechtstreekse poortcontroles en bereikbare uitnodigingspagina](media/Schermafbeelding%202026-12-09%20144936.png)
 
 ### WEB-02 – Segmentatie van de uitnodigingsbackend
 
@@ -149,6 +199,8 @@ Uitgevoerd door Kevin op 9 december 2026 vanaf Windows via Tailscale. Met curl.e
 
 **Status: PASS.** Bewijs is de gedeelde PowerShell-uitvoer met de vijf statusregels. De bestemmingen van de redirects zijn in deze curl-test niet vastgelegd. De eerdere browsertests bevestigen de aanmeldflows voor admin en kaart.
 
+![HTTP-status van vijf webroutes](media/Schermafbeelding%202026-12-09%20145027.png)
+
 ### PVE-01 – Resourcebudget in Proxmox
 
 Kevin controleerde op 9 december 2026 de Summary-tabbladen van de drie draaiende VM's en van `local-zfs`. De opdracht voorziet maximaal 5 CPU-kernen, 15 GB RAM en 75 GB opslag, met minstens 15 GB vrije opslag.
@@ -162,6 +214,14 @@ Kevin controleerde op 9 december 2026 de Summary-tabbladen van de drie draaiende
 
 `local-zfs` toonde 15,62 GB in gebruik van 67,55 GB. Dat geeft ongeveer **51,93 GB vrij** op het moment van de controle. **Status: PASS.** Bewijs bestaat uit de drie VM-screenshots en de screenshot van `local-zfs`.
 
+![Resourcegebruik van edge01](media/Schermafbeelding%202026-12-09%20145155.png)
+
+![Resourcegebruik van media01](media/Schermafbeelding%202026-12-09%20145203.png)
+
+![Resourcegebruik van game01](media/Schermafbeelding%202026-12-09%20145208.png)
+
+![Opslaggebruik van local-zfs](media/Schermafbeelding%202026-12-09%20145229.png)
+
 ### MGT-01 – SSH-beheer met een sleutel
 
 Kevin testte op 9 december 2026 vanaf Windows PowerShell met het beheeraccount `student`. De SSH-client gebruikte uitsluitend publickey-authenticatie en voerde op elke VM `hostname` uit. Verwacht werd dat alle drie de VM's hun eigen naam teruggaven.
@@ -173,6 +233,8 @@ Kevin testte op 9 december 2026 vanaf Windows PowerShell met het beheeraccount `
 | `10.20.27.163` | `game01` |
 
 **Status: PASS.** De gedeelde screenshot toont de drie hostnamen. Eerdere pogingen zonder sleutel werden op alle drie de VM's geweigerd.
+
+![SSH met sleutel geeft de drie hostnamen terug](media/Schermafbeelding%202026-12-09%20145419.png)
 
 ### IAM-05 – Rechten van een kandidaat in de wachtgroep
 
@@ -194,13 +256,15 @@ Het tweede Tailscale-account kreeg na tijdelijke toevoeging aan `group:minecraft
 
 De uitvoerder bevestigde dat de Minecraft-speler na verwijdering uit de whitelist de server niet meer kon joinen. Na opnieuw toevoegen aan de whitelist lukte de join weer. **Status IAM-06: PASS.** De uitvoerder bevestigde beide whitelisteresultaten.
 
+![Minecraft weigert een speler buiten de whitelist](media/Schermafbeelding%202026-12-09%20150937.png)
+
 ### VPN-01 – Jellyfin via Tailscale en Authentik
 
 Op 9 december 2026 verbond de uitvoerder de Windows-laptop met het PixelPeak-tailnet via het tweede Tailscale-account met de rol Member. De uitvoerder bevestigde dat Jellyfin via de normale URL bereikbaar was en dat `test-media` via Authentik kon aanmelden en Jellyfin openen. **Status VPN-01: PASS.**
 
 ### SEC-01 – Toegang vanuit de Guest-zone
 
-Op 9 december 2026 testte de uitvoerder vanaf Windows via `Wi-Fi` met Tailscale uitgeschakeld. Zowel `10.20.27.162:8096` (Jellyfin-backend) als `10.20.27.161:22` (SSH-beheer) gaf `TcpTestSucceeded: False`. Beide poorten waren vanaf deze wifi-verbinding onbereikbaar. **Status SEC-01: open.** De aansluiting op een Guest-zone is nog niet vastgesteld.
+Op 9 december 2026 testte de uitvoerder vanaf Windows via `Wi-Fi` (`192.168.0.212`) met Tailscale uitgeschakeld. Zowel `10.20.27.162:8096` (Jellyfin-backend) als `10.20.27.161:22` (SSH-beheer) gaf `TcpTestSucceeded: False`. Beide poorten waren vanaf deze wifi-verbinding onbereikbaar. **Status SEC-01: open.** De aansluiting op een Guest-zone is nog niet vastgesteld.
 
 ### SEC-02 – Beheerpagina met een playtesteraccount
 
@@ -208,7 +272,7 @@ Op 9 december 2026 meldde de uitvoerder zich met het playtesteraccount aan bij A
 
 ### MAP-03 – Rechtstreekse toegang tot de kaartbackend
 
-De uitvoerder bevestigde dat de wereldkaart opende na aanmelding. De rechtstreekse verbinding met `10.20.27.163:8083` via `wt0` gaf `PingSucceeded: True` en `TcpTestSucceeded: False`. **Backendcontrole: PASS.** De controle op zelf aangeleverde identity-headers blijft open.
+De uitvoerder bevestigde dat de wereldkaart opende na aanmelding. De rechtstreekse verbinding met `10.20.27.163:8083` via `wt0` (`100.78.152.210`) gaf `PingSucceeded: True` en `TcpTestSucceeded: False`. **Backendcontrole: PASS.** De controle op zelf aangeleverde identity-headers blijft open.
 
 ### IAM-02 en MAP-03 – Configuratiecontrole van forward auth
 
