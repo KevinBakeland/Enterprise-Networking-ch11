@@ -1,0 +1,14 @@
+services:
+  traefik:
+    image: traefik:v3.6.16
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - "--entrypoints.web.address=10.20.27.161:80"
+      - "--entrypoints.tailnet.address=100.110.190.37:80"
+      - "--providers.file.directory=/etc/traefik/dynamic"
+      - "--providers.file.watch=true"
+      - "--accesslog=true"
+      - "--accesslog.fields.names.RequestPath=drop"
+    volumes:
+      - ./traefik/dynamic:/etc/traefik/dynamic:ro

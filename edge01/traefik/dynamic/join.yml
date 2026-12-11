@@ -1,0 +1,14 @@
+http:
+  routers:
+    join:
+      rule: "Host(`join.pixelpeak.test`)"
+      entryPoints:
+        - web
+        - tailnet
+      service: join-page
+
+  services:
+    join-page:
+      loadBalancer:
+        servers:
+          - url: "http://10.20.27.162:8081"

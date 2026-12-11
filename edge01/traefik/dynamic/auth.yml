@@ -1,0 +1,14 @@
+http:
+  routers:
+    authentik:
+      rule: "Host(`auth.pixelpeak.test`)"
+      entryPoints:
+        - web
+        - tailnet
+      service: authentik
+
+  services:
+    authentik:
+      loadBalancer:
+        servers:
+          - url: "http://10.20.27.162:9000"

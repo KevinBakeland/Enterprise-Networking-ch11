@@ -1,0 +1,31 @@
+http:
+  routers:
+    pixelpeak-map:
+      rule: "Host(`map.pixelpeak.test`)"
+      entryPoints:
+        - web
+        - tailnet
+      priority: 10
+      middlewares:
+        - pixelpeak-map-auth
+      service: pixelpeak-map
+
+    pixelpeak-map-outpost:
+      rule: "Host(`map.pixelpeak.test`) && PathPrefix(`/outpost.goauthentik.io/`)"
+      entryPoints:
+        - web
+        - tailnet
+      priority: 100
+      service: authentik@file
+
+  middlewares:
+    pixelpeak-map-auth:
+      forwardAuth:
+        address: "http://10.20.27.162:9000/outpost.goauthentik.io/auth/traefik"
+        authResponseHeadersRegex: "(?i)^X-Authentik-"
+
+  services:
+    pixelpeak-map:
+      loadBalancer:
+        servers:
+          - url: "http://10.20.27.163:8083"

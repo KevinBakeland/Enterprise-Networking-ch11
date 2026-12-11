@@ -1,0 +1,9 @@
+services:
+  adminapp:
+    image: python:3.13.18-slim-bookworm
+    restart: "no"
+    command: ["python", "-u", "/app/app.py"]
+    ports:
+      - "10.20.27.162:8082:8080/tcp"
+    volumes:
+      - ./app.py:/app/app.py:ro

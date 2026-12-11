@@ -1,0 +1,14 @@
+http:
+  routers:
+    jellyfin:
+      rule: "Host(`jellyfin.pixelpeak.test`)"
+      entryPoints:
+        - web
+        - tailnet
+      service: jellyfin
+
+  services:
+    jellyfin:
+      loadBalancer:
+        servers:
+          - url: "http://10.20.27.162:8096"

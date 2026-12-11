@@ -1,0 +1,8 @@
+services:
+  join-page:
+    image: nginx:1.28.3-alpine
+    restart: "no"
+    ports:
+      - "10.20.27.162:8081:80"
+    volumes:
+      - ./join-page:/usr/share/nginx/html:ro

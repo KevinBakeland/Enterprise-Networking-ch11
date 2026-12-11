@@ -1,0 +1,19 @@
+services:
+  jellyfin:
+    extra_hosts:
+      - "auth.pixelpeak.test:10.20.27.161"
+    image: jellyfin/jellyfin:10.11.11
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 1g
+    ports:
+      - "127.0.0.1:8096:8096/tcp"
+      - "10.20.27.162:8096:8096/tcp"
+    volumes:
+      - jellyfin-config:/config
+      - jellyfin-cache:/cache
+      - ./media:/media:ro
+
+volumes:
+  jellyfin-config:
+  jellyfin-cache:
