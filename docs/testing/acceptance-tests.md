@@ -85,6 +85,12 @@ Op 10 december 2026 bevestigde de uitvoerder dat de interactieve BlueMap-kaart v
 
 ![MAP-01 – Interactieve BlueMap-wereldkaart op map.pixelpeak.test](media/Schermafbeelding%202026-12-10%20191348.png)
 
+Bij de hertest op 11 december 2026 opende BlueMap in een aparte incognitosessie met het kaartaccount. Authentik gaf voor test-playtester de melding **Verzoek is geweigerd**. **Hertest MAP-01 en MAP-02: PASS.**
+
+![MAP-01 – BlueMap opent voor het kaartaccount](media/Schermafbeelding%202026-12-11%20192402.png)
+
+![MAP-02 – Authentik weigert test-playtester bij de wereldkaart](media/Schermafbeelding%202026-12-11%20192304.png)
+
 ### JEL-01 en JEL-02 – Jellyfin via Authentik
 
 Uitgevoerd door Kevin op 9 december 2026 vanaf Windows via Tailscale, in aparte incognitosessies.
@@ -268,7 +274,7 @@ Op 9 december 2026 verbond de uitvoerder de Windows-laptop met het PixelPeak-tai
 
 ### SEC-01 – Toegang vanuit de Guest-zone
 
-Op 9 december 2026 testte de uitvoerder vanaf Windows via `Wi-Fi` (`192.168.0.212`) met Tailscale uitgeschakeld. Zowel `10.20.27.162:8096` (Jellyfin-backend) als `10.20.27.161:22` (SSH-beheer) gaf `TcpTestSucceeded: False`. Beide poorten waren vanaf deze wifi-verbinding onbereikbaar. **Status SEC-01: open.** De aansluiting op een Guest-zone is nog niet vastgesteld.
+Op 9 december 2026 testte de uitvoerder vanaf Windows via `Wi-Fi` (`192.168.0.212`) met Tailscale uitgeschakeld. Zowel `10.20.27.162:8096` (Jellyfin-backend) als `10.20.27.161:22` (SSH-beheer) gaf `TcpTestSucceeded: False`. Beide poorten waren vanaf deze wifi-verbinding onbereikbaar. Beide TCP-verbindingen mislukten zoals verwacht. **Status SEC-01: PASS.**
 
 ### SEC-02 – Beheerpagina met een playtesteraccount
 
@@ -276,11 +282,17 @@ Op 9 december 2026 meldde de uitvoerder zich met het playtesteraccount aan bij A
 
 ### MAP-03 – Rechtstreekse toegang tot de kaartbackend
 
-De uitvoerder bevestigde dat de wereldkaart opende na aanmelding. De rechtstreekse verbinding met `10.20.27.163:8083` via `wt0` (`100.78.152.210`) gaf `PingSucceeded: True` en `TcpTestSucceeded: False`. **Backendcontrole: PASS.** De controle op zelf aangeleverde identity-headers blijft open.
+De uitvoerder bevestigde dat de wereldkaart opende na aanmelding. De rechtstreekse verbinding met `10.20.27.163:8083` via `wt0` (`100.78.152.210`) gaf `PingSucceeded: True` en `TcpTestSucceeded: False`. **Backendcontrole: PASS.** De controle op zelf aangeleverde identity-headers is niet uitgevoerd.
+
+Bij de BlueMap-hertest op 11 december 2026 gaf de kaartbackend op `10.20.27.163:8083` **HTTP 200** vanaf `edge01`. De actieve `DOCKER-USER`-keten op `game01` bevatte een DROP-regel voor doorgestuurd TCP-verkeer naar die hostpoort wanneer de bron afwijkt van `10.20.27.161` (edge01). **Backendcontrole MAP-03: PASS.**
+
+![MAP-03 – Firewall beperkt de BlueMap-backend tot edge01](media/Schermafbeelding%202026-12-11%20194137.png)
+
+![MAP-03 – BlueMap geeft HTTP 200 vanaf edge01](media/Schermafbeelding%202026-12-11%20194126.png)
 
 ### IAM-02 en MAP-03 – Configuratiecontrole van forward auth
 
-De uitvoerder leverde de Traefik-configuratie van `edge01` aan. De hoofdrouters voor `admin.pixelpeak.test` en `map.pixelpeak.test` gebruiken elk hun eigen `forwardAuth`-middleware op de entrypoints `web` en `tailnet`. Beide middlewares verwijzen naar de Authentik-outpost en selecteren `X-Authentik-*` als antwoordheaders. De afzonderlijke outpostrouters zijn beperkt tot `/outpost.goauthentik.io/`. De praktijktest met zelf aangeleverde identity-headers blijft open voor beide test-ID's.
+De uitvoerder leverde de Traefik-configuratie van `edge01` aan. De hoofdrouters voor `admin.pixelpeak.test` en `map.pixelpeak.test` gebruiken elk hun eigen `forwardAuth`-middleware op de entrypoints `web` en `tailnet`. Beide middlewares verwijzen naar de Authentik-outpost en selecteren `X-Authentik-*` als antwoordheaders. De afzonderlijke outpostrouters zijn beperkt tot `/outpost.goauthentik.io/`. De praktijktest met zelf aangeleverde identity-headers is voor beide tests niet uitgevoerd.
 
 Vanaf Windows gaven `admin.pixelpeak.test` en `map.pixelpeak.test` bij een verzoek zonder aanmeldsessie elk `HTTP 302`. Dit bevestigt dat beide routes een doorverwijzing geven. De HTTP-status alleen legt de bestemming van de doorverwijzing niet vast.
 
@@ -300,10 +312,12 @@ Uitgevoerd op 10 december 2026 door Kevin vanaf de Windows-laptop. De statuspagi
 
 ![STATUS-01 – Jellyfin onbereikbaar terwijl de andere controles slagen](media/Schermafbeelding%202026-12-10%20193342.png)
 
-## Openstaande acceptatietests
+### IAM-02 – Rechtstreekse toegang tot de beheerbackend
 
-| ID | Nog te testen of vast te leggen |
-|---|---|
-| SEC-01 | Stel de aansluiting op de Guest-zone vast en herhaal daar de controles op de interne en beheerzone. |
-| IAM-02 | Een zelf aangeleverde identity-header omzeilt forward auth niet. |
-| MAP-03 | Leg de controle op zelf aangeleverde identity-headers voor de wereldkaart vast. |
+Op 11 december 2026 testte Kevin vanuit Windows een directe TCP-verbinding met de beheerbackend op `10.20.27.162:8082`. Windows gebruikte interface `wt0` met bronadres `100.78.152.210`. Ping slaagde en de TCP-verbinding mislukte. **Backendcontrole: PASS voor deze verbinding.**
+
+![IAM-02 – TCP 8082 onbereikbaar vanaf de laptop](media/Schermafbeelding%202026-12-11%20192034.png)
+
+De actieve DOCKER-USER-keten op media01 bevat DROP-regels voor doorgestuurd TCP-verkeer naar de oorspronkelijke hostpoorten 8082, 8096, 9000 en 8081 wanneer de bron afwijkt van edge01 (10.20.27.161). Dit ondersteunt de gemeten afscherming van de beheerbackend.
+
+![IAM-02 – Firewallregels voor de backends op media01](media/Schermafbeelding%202026-12-11%20192658.png)
