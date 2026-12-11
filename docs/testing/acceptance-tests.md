@@ -45,7 +45,7 @@ Uitgevoerd door Kevin op 8 december 2026. De registratietests zijn uitgevoerd in
 | IAM-04 | Open een uitnodigingslink met een ongeldig token. | Authentik weigert de link vóór het registratieformulier. | Het ongeldige token werd geweigerd. | PASS |
 | IAM-04 | Open een testuitnodiging nadat de ingestelde vervaltijd voorbij is. | Authentik weigert de link vóór het registratieformulier. | De verlopen link werd geweigerd. De exacte vervaltijd kan later worden aangevuld. | PASS |
 
-![IAM-04 – Authentik weigert de uitnodiging](media/Schermafbeelding%202026-12-08%20223435.png)
+![IAM-04 – Authentik weigert een ongeldige uitnodiging](media/IAM-04-uitnodiging-geweigerd.png)
 
 ![Kandidaataccount in Authentik](media/Schermafbeelding%202026-12-08%20223912.png)
 
