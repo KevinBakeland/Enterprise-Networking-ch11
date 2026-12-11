@@ -1,49 +1,37 @@
 # PixelPeak Studios
 
-Integratieopdracht Enterprise Networks, hoofdstuk 11. Voor PixelPeak Studios heb ik een lab opgezet waarin medewerkers media kunnen bekijken, IT-beheerders een afgeschermde beheerpagina kunnen openen en goedgekeurde playtesters op een Minecraft-server kunnen spelen. De verschillende diensten gebruiken toegangsregels die bij hun functie passen.
+**Enterprise Networks · Integratieopdracht hoofdstuk 11**
 
-## Openen tijdens de presentatie
+Drie Debian-VM’s op Proxmox vormen samen het lab van PixelPeak Studios. Medewerkers kijken video via Jellyfin, IT-beheerders openen een afgeschermde beheerpagina en toegelaten playtesters verbinden met Minecraft. De demo laat zien hoe netwerktoegang, aanmelding en applicatierechten samenwerken.
+
+[Bekijk het architectuurschema](docs/architecture/overview.md) · [Open het testdossier](docs/testing/acceptance-tests.md) · [Toegang voor de docent](docs/access/docent-toegang.md)
+
+## Demo
 
 Gebruik het labnetwerk of het PixelPeak-tailnet voor de websites op `pixelpeak.test`. Voor de statuspagina heeft je toestel toegang nodig tot het labadres van `edge01`.
 
-| Dienst | Link of adres | Wat je kunt tonen |
+| Dienst | Openen | Wat je kunt tonen |
 |---|---|---|
-| Uitnodigingspagina | [join.pixelpeak.test](http://join.pixelpeak.test/) | Uitleg voor kandidaat-playtesters zonder aanmelding |
-| Authentik | [auth.pixelpeak.test](http://auth.pixelpeak.test/) | Centrale aanmelding en applicaties |
-| Jellyfin | [Aanmelden via Authentik](http://jellyfin.pixelpeak.test/sso/OID/start/authentik) · [Jellyfin openen](http://jellyfin.pixelpeak.test/) | Als `test-media` aanmelden en een testvideo direct afspelen |
-| Wereldkaart | [map.pixelpeak.test](http://map.pixelpeak.test/) | In de interactieve BlueMap-kaart zoomen en bewegen met een kaartaccount |
-| Beheerpagina | [admin.pixelpeak.test](http://admin.pixelpeak.test/) | Toegang voor `test-it` met TOTP en weigering voor een playtester |
-| Statuspagina | [PixelPeak-status](http://10.20.27.161:8090/) | Beschikbaarheid van de uitnodigingspagina, Jellyfin en de aanmeldroute van de kaart |
-| Minecraft Java | `minecraft.pixelpeak.test:25565` | Voeg het adres toe in **Multiplayer** en verbind met een toegelaten en gewhitelist account |
+| Uitnodigingspagina | [join.pixelpeak.test](http://join.pixelpeak.test/) | Een kandidaat leest zonder login hoe een persoonlijke uitnodiging werkt. |
+| Authentik | [auth.pixelpeak.test](http://auth.pixelpeak.test/) | Centrale aanmelding en de applicaties die bij je account horen. |
+| Jellyfin | [jellyfin.pixelpeak.test](http://jellyfin.pixelpeak.test/) · [Direct naar SSO](http://jellyfin.pixelpeak.test/sso/OID/start/authentik) | Meld aan als `test-media` en toon **Direct afspelen** bij de testvideo. |
+| Wereldkaart | [map.pixelpeak.test](http://map.pixelpeak.test/) | Meld aan met het kaartaccount en verken de Minecraft-wereld in BlueMap. |
+| Beheerpagina | [admin.pixelpeak.test](http://admin.pixelpeak.test/) | Toon de aanmelding met TOTP als `test-it` en de weigering voor een playtester. |
+| Minecraft Java | `minecraft.pixelpeak.test:25565` | Voeg het adres toe in **Multiplayer** en verbind met een toegelaten speler op de whitelist. |
+| Statuspagina | [PixelPeak-status](http://10.20.27.161:8090/) | Toon hoe de Jellyfin-status verandert bij uitval en herstel. |
 
-## Hoe het lab is opgebouwd
+## Onder de motorkap
 
-- **edge01** draait Traefik, DNS en de statuspagina. Traefik stuurt webverkeer naar de juiste dienst.
-- **media01** draait Jellyfin, Authentik, PostgreSQL, de beheerpagina en de uitnodigingspagina. Jellyfin gebruikt OIDC. Voor de beheerpagina controleert Authentik via Traefik de IT-groep en TOTP.
-- **game01** draait Minecraft op Paper en de interactieve wereldkaart via BlueMap. De kaart is via Traefik en Authentik beschermd. Minecraft-spelverkeer gaat rechtstreeks naar de gameserver, met een Tailscale-groepsregel en een Minecraft-whitelist voor externe spelers.
+| VM | Rol |
+|---|---|
+| [edge01](edge01/README.md) | Traefik is de ingang voor de webdiensten. Dnsmasq verzorgt Split DNS voor het tailnet. De statuspagina controleert drie routes. |
+| [media01](media01/README.md) | Jellyfin gebruikt OIDC via Authentik. De beheerpagina gebruikt forward auth met een IT-groep en TOTP. De uitnodigingspagina is bereikbaar zonder sessie. |
+| [game01](game01/README.md) | Paper draait Minecraft, met een Tailscale-groepsregel voor externe spelers en een whitelist op de server. BlueMap is bereikbaar via Traefik en de Authentik-kaartgroep. |
 
-## Screenshots
+## Resultaten en documentatie
 
-**Interactieve wereldkaart** · BlueMap op `map.pixelpeak.test`.
-
-![Interactieve BlueMap-wereldkaart](docs/testing/media/Schermafbeelding%202026-12-10%20191348.png)
-
-**Statuspagina tijdens een uitvaltest** · Jellyfin is onbereikbaar terwijl de andere twee controles slagen.
-
-![Statuspagina met alleen Jellyfin onbereikbaar](docs/testing/media/Schermafbeelding%202026-12-10%20193342.png)
-
-## In deze map
-
-- [Configuratie van edge01](edge01/README.md), [media01](media01/README.md) en [game01](game01/README.md).
-- [Toegang voor de docent](docs/access/docent-toegang.md) met de benodigde demorollen.
-
-- [Architectuur](docs/architecture/overview.md), [resourcebudget](docs/architecture/resource-budget.md) en [VM-inventaris](proxmox/vm-inventory.md).
-- [IP-plan](docs/network/ip-plan.md), [toegangsregelmatrix](docs/network/zones-access-matrix.md), [Tailscale-policy](docs/access/tailscale-policy.md) en [identiteitsrechten](docs/access/identity-access-matrix.md).
-- [Installatiehandleiding](docs/operations/installation-runbook.md), [procesdossier](docs/operations/process.md), [incidentrapport](docs/operations/incident-report.md) en [risicoregister](docs/testing/risk-register.md).
-
-- [Acceptatietestverslag](docs/testing/acceptance-tests.md) met testresultaten en bewijs voor toegang, afscherming en uitval.
-- [Screenshots bij de tests](docs/testing/media/), onder meer voor Jellyfin Direct Play, BlueMap, Proxmox en de statuspagina.
-- [Ontwerpbeslissingen](docs/architecture/decisions/ontwerpbeslissingen.md) met de reden en het testbewijs per keuze.
-- [Mijn bijdrage en reflectie](bijdrageoverzicht.md).
-
-De openstaande verificaties voor de Guest-zone en de aanmeldheaders staan in het testverslag.
+- **Testbewijs** — [Jellyfin Direct Play](docs/testing/media/Schermafbeelding%202026-12-10%20200719.png), [interactieve wereldkaart](docs/testing/media/Schermafbeelding%202026-12-10%20191348.png) en [statuspagina tijdens Jellyfin-uitval](docs/testing/media/Schermafbeelding%202026-12-10%20193342.png). Het [testverslag](docs/testing/acceptance-tests.md) bevat ook de openstaande controles.
+- **Architectuur** — [Ontwerpbeslissingen](docs/architecture/decisions/ontwerpbeslissingen.md), [resourcebudget](docs/architecture/resource-budget.md) en [VM-inventaris](proxmox/vm-inventory.md).
+- **Netwerk en toegang** — [IP-plan](docs/network/ip-plan.md), [toegangsregelmatrix](docs/network/zones-access-matrix.md), [Tailscale-policy](docs/access/tailscale-policy.md) en [identiteitsrechten](docs/access/identity-access-matrix.md).
+- **Installatie en beheer** — [Installatiehandleiding](docs/operations/installation-runbook.md), [procesdossier](docs/operations/process.md), [incidentrapport](docs/operations/incident-report.md) en [risicoregister](docs/testing/risk-register.md).
+- **Eigen bijdrage** — [Bijdrageoverzicht en reflectie](bijdrageoverzicht.md).
