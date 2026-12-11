@@ -34,6 +34,9 @@ Gebruik het labnetwerk of het PixelPeak-tailnet voor de websites op `pixelpeak.t
 
 ## In deze map
 
+- [Configuratie van edge01](edge01/README.md), [media01](media01/README.md) en [game01](game01/README.md).
+- [Toegang voor de docent](docs/access/docent-toegang.md) met de benodigde demorollen.
+
 - [Architectuur](docs/architecture/overview.md), [resourcebudget](docs/architecture/resource-budget.md) en [VM-inventaris](proxmox/vm-inventory.md).
 - [IP-plan](docs/network/ip-plan.md), [toegangsregelmatrix](docs/network/zones-access-matrix.md), [Tailscale-policy](docs/access/tailscale-policy.md) en [identiteitsrechten](docs/access/identity-access-matrix.md).
 - [Installatiehandleiding](docs/operations/installation-runbook.md), [procesdossier](docs/operations/process.md), [incidentrapport](docs/operations/incident-report.md) en [risicoregister](docs/testing/risk-register.md).
